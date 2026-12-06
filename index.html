@@ -2338,6 +2338,73 @@
     flex-wrap: wrap;
     align-items: center;
   }
+  /* ===== 연대기 달력: 다 본 날에 포스터, 본 기간은 포스터 색 테이프 ===== */
+  .shelf-card { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 18px; padding: 10px 6px 4px; margin-bottom: 8px; }
+  .shelf-dow { display: grid; grid-template-columns: repeat(7, 1fr); padding-bottom: 5px; }
+  .shelf-dow span { text-align: center; font-size: 11px; font-weight: 700; color: var(--ink-mute); }
+  .shelf-dow .sat, .shelf-day.sat .shelf-num { color: #3b6fd6; }
+  .shelf-dow .sun, .shelf-day.sun .shelf-num { color: #d0524a; }
+  .shelf-week { position: relative; border-top: 1px solid var(--line); }
+  .shelf-days { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); pointer-events: none; }
+  .shelf-day { padding: 3px 0 0 3px; }
+  .shelf-num {
+    display: inline-block; min-width: 16px; padding: 0 2px; border-radius: 5px; text-align: center;
+    font-size: 11px; line-height: 15px; font-weight: 600; color: var(--ink-dim); font-variant-numeric: tabular-nums;
+  }
+  .shelf-day.out .shelf-num { opacity: .4; }
+  .shelf-day.today .shelf-num { background: var(--accent-fill); color: var(--on-accent); font-weight: 800; opacity: 1; }
+  /* 테이프: 누르는 칸은 15px, 보이는 테이프는 9px (::before). 무늬 없는 단색, 시작·끝은 찢은 모양 */
+  .shelf-tape { position: absolute; height: 15px; padding: 0; border: none; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .shelf-tape::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 3px; height: 9px; opacity: .9;
+    background: var(--tc, #cfd3dc);
+  }
+  .shelf-tape.tl::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 3px 75%, 0 50%, 3px 25%); }
+  .shelf-tape.tr::before { clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 25%, 100% 50%, calc(100% - 3px) 75%, 100% 100%, 0 100%); }
+  .shelf-tape.tl.tr::before { clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 25%, 100% 50%, calc(100% - 3px) 75%, 100% 100%, 0 100%, 3px 75%, 0 50%, 3px 25%); }
+  .shelf-stack { position: absolute; width: 34px; height: 48px; padding: 0; border: none; background: none; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; }
+  .shelf-stack.out { opacity: .5; }
+  .shelf-poster {
+    position: absolute; inset: 0; border-radius: 4px; overflow: hidden; background: var(--tb, #9e9a93);
+    box-shadow: 0 2px 6px rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.06);
+  }
+  .shelf-poster img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .shelf-poster-fb { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; }
+  .shelf-count {
+    position: absolute; top: -6px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px;
+    background: var(--ink); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; z-index: 3;
+  }
+  .shelf-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 0 4px; margin-bottom: 16px; font-size: 11px; color: var(--ink-dim); }
+  /* 포스터를 누르면 뜨는 메모장 */
+  .shelf-pop-back { position: fixed; inset: 0; z-index: 900; background: transparent; }
+  .shelf-pop {
+    position: fixed; z-index: 901; width: min(270px, calc(100vw - 24px)); max-height: 62vh; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 16px; padding: 12px 6px 8px; -webkit-overflow-scrolling: touch;
+  }
+  .shelf-note {
+    position: relative; flex-shrink: 0; background: #fffbe8; border-radius: 4px; padding: 16px 14px 12px; cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0,0,0,.18), 0 1px 3px rgba(0,0,0,.12); transform: rotate(-1.2deg);
+  }
+  .shelf-note:nth-child(even) { transform: rotate(1deg); }
+  .shelf-note::before {
+    content: ''; position: absolute; top: -8px; left: 50%; width: 62px; height: 17px; margin-left: -31px; transform: rotate(-3deg);
+    background: var(--tc, #cfd3dc); opacity: .9;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 25%, 100% 50%, calc(100% - 3px) 75%, 100% 100%, 0 100%, 3px 75%, 0 50%, 3px 25%);
+  }
+  .shelf-note-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 11px; color: var(--ink-dim); font-weight: 600; }
+  .shelf-note-title { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .shelf-note-period { margin-top: 3px; font-size: 11px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  .shelf-note-stars { display: flex; gap: 1px; margin-top: 8px; }
+  .shelf-star {
+    display: inline-block; font-size: 20px; line-height: 1; color: var(--accent); transform: rotate(var(--r, 0deg));
+    filter: drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 0 .7px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.28));
+  }
+  .shelf-note-memo {
+    margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .shelf-note-memo.shelf-note-empty { color: var(--ink-dim); font-size: 12px; }
+  .shelf-note-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
   /* ===== 그린 테마: 애매한 진한 초록 대신 '읽히는 네온' =====
      네온 글자는 흰 바탕에서 안 보여서 세 가지로 입힘:
      ① 네온 바탕 + 검은 글자 (칩·선택 상태)  ② 검은 글자 + 네온 형광펜/밑줄 (숫자·링크)  ③ 별은 네온 + 얇은 테두리 */
@@ -2382,6 +2449,7 @@
     color: var(--accent-fill); -webkit-text-stroke: 0.7px var(--on-accent);
   }
   :root:not([data-accent="blue"]) .star-off { color: #c9ccd6; -webkit-text-stroke: 0; }
+  :root:not([data-accent="blue"]) .shelf-star { color: var(--accent-fill); -webkit-text-stroke: 0.7px var(--on-accent); }
   :root:not([data-accent="blue"]) .star-dist-label { width: 66px; letter-spacing: 0; }
 
   /* ===================== 포닝(Y2K) 스타일 =====================
@@ -2565,6 +2633,12 @@
   :root:not([data-style="clean"]) .bar-fill.t-webnovel { background: linear-gradient(180deg, #f6ffe8 0%, #ccf590 42%, #8fe24a 100%); }
   :root:not([data-style="clean"]) .col-bar { background: var(--gloss); border: 1.5px solid var(--ol); border-bottom: none; }
   :root:not([data-style="clean"]) .chron-item::before { background: var(--accent-fill); box-shadow: 0 0 0 1.5px var(--ol); }
+  :root:not([data-style="clean"]) .shelf-card { border: 2px solid var(--ol); border-radius: 22px; background: #fff; }
+  :root:not([data-style="clean"]) .shelf-week { border-top-color: rgba(18,18,18,.14); }
+  :root:not([data-style="clean"]) .shelf-day.today .shelf-num { box-shadow: 0 0 0 1.5px var(--ol); }
+  :root:not([data-style="clean"]) .shelf-poster { border: 1.5px solid var(--ol); border-radius: 6px; box-shadow: 2px 2px 0 rgba(18,18,18,.2); }
+  :root:not([data-style="clean"]) .shelf-count { background: #fff; color: var(--ol); border: 1.5px solid var(--ol); line-height: 13px; }
+  :root:not([data-style="clean"]) .shelf-note { background: var(--card-y); border: 2px solid var(--ol); border-radius: 16px; box-shadow: 3px 4px 0 rgba(18,18,18,.18); }
   :root:not([data-style="clean"]) .mm-wrap { border: 2px solid var(--ol); }
 
 </style>
@@ -2713,7 +2787,7 @@
       <span class="entry-icon">🗓</span>
       <span class="entry-body">
         <span class="entry-title" style="display:block;">연대기</span>
-        <span class="entry-desc" style="display:block;">월별로 돌아보는 나의 기록</span>
+        <span class="entry-desc" style="display:block;">달력에 포스터·테이프로 돌아보는 기록</span>
       </span>
       <span class="entry-arrow">›</span>
     </button>
@@ -2742,14 +2816,31 @@
   <section class="view" id="view-calendar">
     <button class="pill" onclick="goTab('library')" style="margin-bottom: 14px;">‹ 모아보기</button>
     <h2 class="section-title"><span>연대기</span></h2>
-    <div class="section-sub">월별로 돌아보는 기록</div>
-    <div class="controls-row">
-      <div class="filter-row" id="calendarBasis">
-        <button class="pill active" data-basis="end">완료일 기준</button>
-        <button class="pill" data-basis="start">시작일 기준</button>
+    <div class="section-sub">다 본 날엔 포스터, 본 기간은 테이프로 돌아봐요</div>
+    <div class="plan-toolbar">
+      <div class="ep-mode-toggle" id="chronModeToggle">
+        <button type="button" class="ep-mode-btn active" data-cm="cal">달력</button>
+        <button type="button" class="ep-mode-btn" data-cm="list">목록</button>
       </div>
+      <button type="button" class="plan-mini-btn" id="shelfTodayBtn" onclick="shelfGoToday()">이번 달</button>
     </div>
-    <div id="calendarView"></div>
+    <div id="chronCalWrap">
+      <div class="plan-nav">
+        <button type="button" class="plan-nav-btn" onclick="shelfShift(-1)" aria-label="이전 달">‹</button>
+        <div class="plan-nav-title" id="shelfNavTitle"></div>
+        <button type="button" class="plan-nav-btn" onclick="shelfShift(1)" aria-label="다음 달">›</button>
+      </div>
+      <div id="shelfCal"></div>
+    </div>
+    <div id="chronListWrap" style="display:none;">
+      <div class="controls-row">
+        <div class="filter-row" id="calendarBasis">
+          <button class="pill active" data-basis="end">완료일 기준</button>
+          <button class="pill" data-basis="start">시작일 기준</button>
+        </div>
+      </div>
+      <div id="calendarView"></div>
+    </div>
   </section>
 
   <section class="view" id="view-settings">
@@ -2863,7 +2954,7 @@
     </div>
 
     <div id="versionText" style="text-align: center; margin-top: 40px; font-size: 11px; color: var(--ink-mute); letter-spacing: 0.04em; font-weight: 500;">
-      v6.2 · 데이터는 브라우저에 저장됩니다
+      v6.3 · 데이터는 브라우저에 저장됩니다
     </div>
   </section>
 </main>
@@ -3849,9 +3940,17 @@ const DEFAULT_OTT = [
 ];
 
 // ============ VERSION ============
-const APP_VERSION = '6.2';
+const APP_VERSION = '6.3';
 const VERSION_KEY = 'contentsArchive_seenVersion';
 const VERSION_NOTES = {
+  '6.3': [
+    '모아보기 → 연대기에 달력이 생겼어요: 다 본 날에 포스터가 붙고, 시작일부터 다 본 날까지 포스터 색 테이프가 이어져요',
+    '보는 중인 작품은 시작일부터 오늘까지 테이프로 보여요',
+    '포스터나 테이프를 누르면 메모장이 떠서 별점 스티커와 총평을 볼 수 있어요. 메모장을 누르면 기록으로 가요',
+    '테이프는 무늬 없는 단색이고 작품마다 색이 달라요. 비슷한 색이면 연한색·진한색으로 나눠 칠해요',
+    '테이프 색은 직접 올린 포스터에서 뽑아요. 주소로 넣은 포스터는 색을 못 읽으면 유형 색을 바탕으로 칠해요',
+    '예전 목록 보기는 연대기 위쪽 \'목록\'에 그대로 있어요'
+  ],
   '6.2': [
     '끝 회차가 없는 작품도 계획을 체크하면 목록에 바로 보여요 (예: 12화까지 · 연재 중, EP 7까지 들음)',
     '전체 회차를 안 넣은 드라마·애니·팟캐스트도 계획에서 회차를 숫자로 넣을 수 있고, 체크하면 진행에 기록돼요',
@@ -5483,6 +5582,7 @@ function render() {
   renderStatsView();
   renderHallView();
   renderCalendarView();
+  renderShelfCal();
   renderBackupStatus();
   document.getElementById('dateLabel').textContent = fmtToday();
   document.getElementById('sortBtnLabel').textContent = getSortLabel();
@@ -5840,6 +5940,392 @@ function renderCalendarView() {
   container.innerHTML = html;
 }
 
+// ============ 연대기 달력 (포스터 + 테이프) ============
+// 다 본 작품: 완료일 칸에 포스터 + 시작일~완료일 테이프. 보는 중: 시작일~오늘 테이프(포스터 없음).
+// 테이프는 무늬 없는 단색. 색은 포스터에서 뽑은 색(못 읽으면 유형 색)을 작품마다 다르게 나눠 써요. 저장하지 않고 화면에서만 써요.
+let chronMode = 'cal';   // 'cal' 달력 / 'list' 목록(예전 연대기)
+let shelfMonth = null;   // 보고 있는 달 'YYYY-MM-01'
+const SHELF_TYPE_COLOR = { youtube: '#c4543a', movie: '#4a6f96', drama: '#c4923a', anime: '#c2477f', podcast: '#7a5cc8', webnovel: '#2f8f6a' };
+const SHELF_TYPE_GLYPH = { youtube: '▶', movie: '★', drama: '●', anime: '◆', podcast: '🎙', webnovel: '📖' };
+const shelfColorCache = new Map(); // 포스터 주소 → '#rrggbb' | null(못 읽음) | 'pending'
+
+function shelfYmd(v) {
+  if (!v || typeof v !== 'string') return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const d = new Date(v);
+  return isNaN(d) ? '' : ymdLocal(d);
+}
+function shelfDayDiff(a, b) { return Math.round((parseYmd(b) - parseYmd(a)) / 86400000); }
+function shelfDateText(s, sameYearAs) {
+  const [y, m, d] = s.split('-');
+  return sameYearAs && sameYearAs.slice(0, 4) === y ? `${m}.${d}` : `${y}.${m}.${d}`;
+}
+
+function shelfEntries() {
+  const t = today();
+  const out = [];
+  (state.items || []).forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const s = shelfYmd(item.startDate), e = shelfYmd(item.endDate);
+    if (item.status === 'done' && e) out.push({ item, start: s && s <= e ? s : e, end: e, poster: true, ongoing: false });
+    else if (item.status === 'watching' && s && s <= t) out.push({ item, start: s, end: t, poster: false, ongoing: true });
+  });
+  return out;
+}
+
+// ----- 색 -----
+function shelfRgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return [0, 0, l];
+  const dd = mx - mn, s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+  let h = mx === r ? (g - b) / dd + (g < b ? 6 : 0) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+  return [h / 6, s, l];
+}
+function shelfHslToHex(h, s, l) {
+  const f = n => {
+    const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l);
+    return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+function shelfHexToRgb(hex) {
+  const n = parseInt(String(hex).slice(1), 16) || 0;
+  return [n >> 16 & 255, n >> 8 & 255, n & 255];
+}
+function shelfRgbToHex(r, g, b) { return '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''); }
+// 눈으로 보는 색 차이를 재려고 OKLab으로 바꿈
+function shelfOklab(hex) {
+  const [r, g, b] = shelfHexToRgb(hex).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q];
+}
+function shelfDominantColor(img) {
+  const N = 28;
+  const cv = document.createElement('canvas');
+  cv.width = N; cv.height = N;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, N, N);
+  const d = ctx.getImageData(0, 0, N, N).data; // 다른 사이트 포스터가 막혀 있으면 여기서 에러 → 유형 색
+  const buckets = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+  let tr = 0, tg = 0, tb = 0, tn = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 128) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    tr += r; tg += g; tb += b; tn++;
+    const [h, s, l] = shelfRgbToHsl(r, g, b);
+    if (l > 0.94 || l < 0.06 || s < 0.15) continue; // 흰 여백·검은 글자·회색은 빼고
+    const w = s * (1 - Math.abs(l - 0.5));
+    const bk = buckets[Math.floor(h * 12) % 12];
+    bk.w += w; bk.r += r * w; bk.g += g * w; bk.b += b * w;
+  }
+  if (!tn) return null;
+  const best = buckets.reduce((p, q) => (q.w > p.w ? q : p));
+  if (best.w > tn * 0.04) return shelfRgbToHex(best.r / best.w, best.g / best.w, best.b / best.w);
+  return shelfRgbToHex(tr / tn, tg / tn, tb / tn); // 흑백에 가까운 포스터
+}
+function shelfExtractColor(src) {
+  shelfColorCache.set(src, 'pending');
+  let finished = false;
+  const finish = c => {
+    if (finished) return;
+    finished = true;
+    shelfColorCache.set(src, c);
+    if (c) shelfRecolor();
+  };
+  const img = new Image();
+  if (!/^data:/i.test(src)) img.crossOrigin = 'anonymous';
+  const timer = setTimeout(() => finish(null), 8000);
+  img.onload = () => { clearTimeout(timer); let c = null; try { c = shelfDominantColor(img); } catch (e) { c = null; } finish(c); };
+  img.onerror = () => { clearTimeout(timer); finish(null); };
+  img.src = src;
+}
+// 작품의 기본 색: 포스터에서 뽑은 색(아직이거나 못 읽으면 유형 색)
+function shelfBaseColor(item) {
+  const src = item.thumb;
+  if (src && typeof src === 'string') {
+    const c = shelfColorCache.get(src);
+    if (c && c !== 'pending') return c;
+    if (c === undefined) shelfExtractColor(src);
+  }
+  return SHELF_TYPE_COLOR[item.type] || '#9e9a93';
+}
+// 작품마다 색이 겹치지 않게: 앞뒤로 가까운 기간(±45일)의 작품과 비슷하면
+// 먼저 같은 색의 연한·진한 버전으로, 그래도 비슷하면 색을 조금 돌려서 칠해요.
+// 시작일 순서로 정해서, 어느 달을 보든 한 작품은 같은 색이에요.
+const SHELF_L_STEPS = [0, -0.17, 0.11, -0.3, 0.18];
+const SHELF_H_STEPS = [0, 0.04, -0.04, 0.08, -0.08, 0.12, -0.12];
+const SHELF_MIN_DIFF = 0.085;
+let shelfColors = new Map(); // 작품 id → 테이프 색
+function shelfAssignColors() {
+  const ens = shelfEntries().sort((p, q) => p.start.localeCompare(q.start) || p.end.localeCompare(q.end) || String(p.item.id).localeCompare(String(q.item.id)));
+  const placed = [];
+  const map = new Map();
+  ens.forEach(en => {
+    let [h, s, l] = shelfRgbToHsl(...shelfHexToRgb(shelfBaseColor(en.item)));
+    s = Math.min(s, 0.75);
+    l = Math.min(Math.max(l, 0.55), 0.78);
+    const lo = addDaysYmd(en.start, -45), hi = addDaysYmd(en.end, 45);
+    const near = placed.filter(p => p.start <= hi && p.end >= lo).map(p => p.lab);
+    let best = null, bestD = -1;
+    search: for (const dh of SHELF_H_STEPS) {
+      for (const dl of SHELF_L_STEPS) {
+        const hex = shelfHslToHex((h + dh + 1) % 1, s, Math.min(0.88, Math.max(0.3, l + dl)));
+        const lab = shelfOklab(hex);
+        const d = near.length ? Math.min(...near.map(x => Math.hypot(x[0] - lab[0], x[1] - lab[1], x[2] - lab[2]))) : 1;
+        if (d > bestD) { best = { hex, lab }; bestD = d; }
+        if (d >= SHELF_MIN_DIFF) break search;
+      }
+    }
+    map.set(en.item.id, best.hex);
+    placed.push({ start: en.start, end: en.end, lab: best.lab });
+  });
+  shelfColors = map;
+  return map;
+}
+function shelfTapeColor(item) { return shelfColors.get(item.id) || SHELF_TYPE_COLOR[item.type] || '#9e9a93'; }
+let shelfRecolorQueued = false;
+function shelfRecolor() {
+  if (shelfRecolorQueued) return;
+  shelfRecolorQueued = true;
+  setTimeout(() => {
+    shelfRecolorQueued = false;
+    shelfAssignColors(); // 포스터 색을 새로 읽었으니 다시 나눠 칠하기
+    document.querySelectorAll('#shelfCal [data-sid], #shelfPop [data-sid]').forEach(el => {
+      const item = state.items.find(i => i.id === el.dataset.sid);
+      if (item) el.style.setProperty('--tc', shelfTapeColor(item));
+    });
+  }, 30);
+}
+
+// ----- 달력 -----
+function shelfPosterHTML(item, i) {
+  const tf = ['', 'transform:translate(-5px,2px) rotate(-7deg);', 'transform:translate(5px,3px) rotate(6deg);'][i] || '';
+  const img = item.thumb
+    ? `<img src="${escapeHTML(item.thumb)}" alt="" loading="lazy" style="${thumbFitStyle(item)}" onerror="this.remove()">`
+    : '';
+  return `<span class="shelf-poster" style="--tb:${SHELF_TYPE_COLOR[item.type] || '#9e9a93'};${tf}"><span class="shelf-poster-fb">${SHELF_TYPE_GLYPH[item.type] || ''}</span>${img}</span>`;
+}
+
+function renderShelfCal() {
+  const box = document.getElementById('shelfCal');
+  if (!box) return;
+  closeShelfPop();
+  const t = today();
+  if (!shelfMonth) shelfMonth = t.slice(0, 8) + '01';
+  const a = parseYmd(shelfMonth);
+  const y = a.getFullYear(), m = a.getMonth();
+  const titleEl = document.getElementById('shelfNavTitle');
+  if (titleEl) titleEl.textContent = `${y}년 ${m + 1}월`;
+  const monthPrefix = shelfMonth.slice(0, 7);
+  const lastDate = new Date(y, m + 1, 0).getDate();
+  const monthEnd = `${monthPrefix}-${String(lastDate).padStart(2, '0')}`;
+  const weeks = Math.ceil(((a.getDay() + 6) % 7 + lastDate) / 7);
+  const gridStart = weekStartYmd(shelfMonth);
+  const gridEnd = addDaysYmd(gridStart, weeks * 7 - 1);
+  shelfAssignColors();
+  const entries = shelfEntries().filter(en => en.start <= gridEnd && en.end >= gridStart);
+
+  // 같은 날 다 본 작품은 포스터를 겹쳐 쌓기 (맨 위 = 최근에 고친 것)
+  const postersByDay = {};
+  entries.forEach(en => { if (en.poster) (postersByDay[en.end] = postersByDay[en.end] || []).push(en); });
+  Object.values(postersByDay).forEach(list => list.sort((p, q) => (q.item.updatedAt || 0) - (p.item.updatedAt || 0)));
+
+  const NUM_H = 19, POSTER_TOP = 2, POSTER_H = 48, LANE0 = 8, LANE_GAP = 11;
+  const head = ['월', '화', '수', '목', '금', '토', '일'].map((d, i) => `<span class="${i === 5 ? 'sat' : i === 6 ? 'sun' : ''}">${d}</span>`).join('');
+  let rows = '';
+  let prevLanes = new Map(); // 주가 바뀌어도 이어지는 테이프는 같은 줄에
+  for (let w = 0; w < weeks; w++) {
+    const ws = addDaysYmd(gridStart, w * 7), we = addDaysYmd(ws, 6);
+    const segs = [];
+    entries.forEach(en => {
+      if (en.start > we || en.end < ws) return;
+      const sg = {
+        en,
+        cs: shelfDayDiff(ws, en.start < ws ? ws : en.start),
+        ce: shelfDayDiff(ws, en.end > we ? we : en.end),
+        startsHere: en.start >= ws,
+        endsHere: en.end <= we
+      };
+      if (en.poster && sg.startsHere && sg.endsHere && sg.cs === sg.ce) return; // 하루 만에 다 본 건 포스터만
+      segs.push(sg);
+    });
+    segs.sort((p, q) => {
+      const pl = prevLanes.has(p.en.item.id) ? prevLanes.get(p.en.item.id) : 99;
+      const ql = prevLanes.has(q.en.item.id) ? prevLanes.get(q.en.item.id) : 99;
+      return pl - ql || p.cs - q.cs || (q.ce - q.cs) - (p.ce - p.cs);
+    });
+    const laneEnd = [];
+    const nextLanes = new Map();
+    // 이어지는 테이프가 먼저(지난주 순서대로), 빈 줄은 위로 당겨 채우기
+    segs.forEach(sg => {
+      let lane = 0;
+      while (laneEnd[lane] !== undefined && laneEnd[lane] >= sg.cs) lane++;
+      laneEnd[lane] = sg.ce;
+      sg.lane = lane;
+      if (!sg.endsHere) nextLanes.set(sg.en.item.id, lane);
+    });
+    prevLanes = nextLanes;
+    const laneY = lane => NUM_H + LANE0 + lane * LANE_GAP; // 보이는 테이프 위쪽
+    const laneOf = new Map(segs.map(sg => [sg.en.item.id, sg.lane]));
+
+    let days = '';
+    for (let i = 0; i < 7; i++) {
+      const day = addDaysYmd(ws, i);
+      days += `<div class="shelf-day ${day.startsWith(monthPrefix) ? '' : 'out'} ${day === t ? 'today' : ''} ${i === 5 ? 'sat' : i === 6 ? 'sun' : ''}"><span class="shelf-num">${parseYmd(day).getDate()}</span></div>`;
+    }
+
+    const tapes = segs.map(sg => {
+      const item = sg.en.item;
+      const inset = sg.startsHere ? 3 : 0;
+      let endCol = sg.ce + 1, endAdj = 0;
+      if (sg.endsHere && sg.en.poster) endCol = sg.ce + 0.5;     // 포스터 밑으로 들어감
+      else if (sg.endsHere) endAdj = -3;                          // 보는 중: 오늘 칸에서 끝
+      const adj = endAdj - inset;
+      const cls = `${sg.startsHere ? 'tl' : ''} ${sg.endsHere && !sg.en.poster ? 'tr' : ''}`;
+      return `<button type="button" class="shelf-tape ${cls}" data-sid="${escapeHTML(item.id)}" aria-label="${escapeHTML(item.title || '')}" style="--tc:${shelfTapeColor(item)};left:calc(${sg.cs} * 100% / 7 + ${inset}px);width:calc(${endCol - sg.cs} * 100% / 7 ${adj < 0 ? '-' : '+'} ${Math.abs(adj)}px);top:${laneY(sg.lane) - 3}px"></button>`;
+    }).join('');
+
+    // 포스터는 자기 테이프 높이에 맞춰 내려서, 테이프가 포스터 가운데로 들어가게
+    let posters = '';
+    let postersBottom = 0;
+    for (let i = 0; i < 7; i++) {
+      const day = addDaysYmd(ws, i);
+      const list = postersByDay[day];
+      if (!list) continue;
+      const shown = list.slice(0, 3);
+      const ys = list.map(en => laneOf.get(en.item.id)).filter(v => v !== undefined).map(l => laneY(l) + 4);
+      const top = ys.length ? Math.max(NUM_H + POSTER_TOP, Math.round((Math.min(...ys) + Math.max(...ys)) / 2 - POSTER_H / 2)) : NUM_H + POSTER_TOP;
+      postersBottom = Math.max(postersBottom, top + POSTER_H);
+      posters += `<button type="button" class="shelf-stack ${day.startsWith(monthPrefix) ? '' : 'out'}" data-sday="${day}" aria-label="${escapeHTML(list.map(en => en.item.title || '').join(', '))}" style="left:calc(${i + 0.5} * 100% / 7 - 17px);top:${top}px">${shown.map((en, k) => shelfPosterHTML(en.item, k)).reverse().join('')}${list.length > 1 ? `<span class="shelf-count">${list.length}</span>` : ''}</button>`;
+    }
+    const rowH = Math.max(NUM_H + POSTER_TOP + POSTER_H + 7, laneY(laneEnd.length) + 5, postersBottom + 7);
+    rows += `<div class="shelf-week" style="height:${rowH}px"><div class="shelf-days">${days}</div>${tapes}${posters}</div>`;
+  }
+
+  const doneN = entries.filter(en => en.poster && en.end.startsWith(monthPrefix)).length;
+  const watchN = entries.filter(en => en.ongoing && en.start <= monthEnd && en.end >= shelfMonth).length;
+  const sum = (doneN || watchN)
+    ? [doneN ? `다 본 작품 ${doneN}개` : '', watchN ? `보는 중 ${watchN}개` : ''].filter(Boolean).join(' · ')
+    : '이 달엔 다 보거나 보던 기록이 없어요';
+  box.innerHTML = `<div class="shelf-card"><div class="shelf-dow">${head}</div>${rows}</div>
+    <div class="shelf-foot"><span>${sum}</span><span>포스터 = 다 본 날 · 테이프 = 본 기간</span></div>`;
+}
+
+function shelfShift(dir) {
+  const a = parseYmd(shelfMonth || today().slice(0, 8) + '01');
+  shelfMonth = ymdLocal(new Date(a.getFullYear(), a.getMonth() + dir, 1));
+  renderShelfCal();
+}
+function shelfGoToday() {
+  shelfMonth = today().slice(0, 8) + '01';
+  renderShelfCal();
+}
+function setChronMode(mode) {
+  chronMode = mode === 'list' ? 'list' : 'cal';
+  document.querySelectorAll('#chronModeToggle .ep-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.cm === chronMode));
+  const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+  show('chronCalWrap', chronMode === 'cal');
+  show('chronListWrap', chronMode === 'list');
+  show('shelfTodayBtn', chronMode === 'cal');
+  closeShelfPop();
+}
+
+// ----- 메모장 (포스터·테이프를 누르면) -----
+function shelfNoteHTML(en) {
+  const item = en.item;
+  let period;
+  if (en.ongoing) period = `${shelfDateText(en.start)}부터 · ${shelfDayDiff(en.start, today()) + 1}일째`;
+  else if (en.start < en.end) period = `${shelfDateText(en.start)} → ${shelfDateText(en.end, en.start)} · ${shelfDayDiff(en.start, en.end) + 1}일`;
+  else period = `${shelfDateText(en.end)} 완료`;
+  const n = Math.max(0, Math.min(5, Math.round(Number(item.rating) || 0)));
+  const rots = [-10, 6, -4, 9, -7];
+  const stars = n ? `<div class="shelf-note-stars" aria-label="별점 ${n}점">${rots.slice(0, n).map(r => `<span class="shelf-star" style="--r:${r}deg">★</span>`).join('')}</div>` : '';
+  const memo = (item.memo || '').trim();
+  let body;
+  if (memo) body = `<div class="shelf-note-memo">${escapeHTML(memo)}</div>`;
+  else if (en.ongoing) { const p = progressText(item); body = `<div class="shelf-note-memo shelf-note-empty">${escapeHTML(epVerb(item.type).ing + (p ? ` · ${p}` : ''))}</div>`; }
+  else body = `<div class="shelf-note-memo shelf-note-empty">아직 총평이 없어요</div>`;
+  return `<div class="shelf-note" data-open="${escapeHTML(item.id)}" data-sid="${escapeHTML(item.id)}" style="--tc:${shelfTapeColor(item)}">
+    <div class="shelf-note-head"><span class="card-type ${item.type}">${typeName(item.type)}</span><span>${statusName(item.status)}</span></div>
+    <div class="shelf-note-title">${escapeHTML(bracketTitle(item))}</div>
+    <div class="shelf-note-period">${period}</div>
+    ${stars}${body}
+    <div class="shelf-note-foot"><span class="plan-mini-btn">기록 보기 ›</span></div>
+  </div>`;
+}
+
+let shelfPopScrollY = 0;
+function openShelfPop(anchor, ens) {
+  closeShelfPop();
+  if (!ens.length) return;
+  shelfPopScrollY = window.scrollY;
+  const back = document.createElement('div');
+  back.className = 'shelf-pop-back';
+  back.id = 'shelfPopBack';
+  back.addEventListener('click', closeShelfPop);
+  const pop = document.createElement('div');
+  pop.className = 'shelf-pop';
+  pop.id = 'shelfPop';
+  pop.innerHTML = ens.map(shelfNoteHTML).join('');
+  pop.addEventListener('click', e => {
+    const note = e.target.closest('[data-open]');
+    if (!note) return;
+    const id = note.dataset.open;
+    closeShelfPop();
+    openDetail(id);
+  });
+  document.body.append(back, pop);
+  // 누른 곳 바로 아래(안 되면 위)에 띄우기, 화면 밖으로 안 나가게
+  const r = anchor.getBoundingClientRect();
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  const bottomLimit = vh - 92; // 아래 탭 바
+  let left = Math.max(12, Math.min(r.left + r.width / 2 - w / 2, vw - w - 12));
+  let top = r.bottom + 4;
+  if (top + h > bottomLimit) top = r.top - h - 4;
+  if (top < 12) top = Math.max(12, (bottomLimit - h) / 2);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+function closeShelfPop() {
+  ['shelfPop', 'shelfPopBack'].forEach(id => { const el = document.getElementById(id); if (el) el.remove(); });
+}
+
+(function initShelfCal() {
+  const box = document.getElementById('shelfCal');
+  if (!box) return;
+  box.addEventListener('click', e => {
+    const stack = e.target.closest('.shelf-stack');
+    if (stack) {
+      const day = stack.dataset.sday;
+      const ens = shelfEntries().filter(en => en.poster && en.end === day).sort((p, q) => (q.item.updatedAt || 0) - (p.item.updatedAt || 0));
+      openShelfPop(stack, ens);
+      return;
+    }
+    const tape = e.target.closest('.shelf-tape');
+    if (tape) openShelfPop(tape, shelfEntries().filter(en => en.item.id === tape.dataset.sid));
+  });
+  // 옆으로 밀어서 달 넘기기
+  let touch = null;
+  box.addEventListener('touchstart', e => { const p = e.touches[0]; touch = p ? { x: p.clientX, y: p.clientY } : null; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (!touch) return;
+    const p = e.changedTouches[0];
+    const dx = p.clientX - touch.x, dy = p.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 40) shelfShift(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  const toggle = document.getElementById('chronModeToggle');
+  if (toggle) toggle.addEventListener('click', e => { const b = e.target.closest('.ep-mode-btn'); if (b) setChronMode(b.dataset.cm); });
+  // 화면을 밀면 닫기 (열 때 위치에서 조금이라도 움직인 정도는 무시)
+  window.addEventListener('scroll', () => { if (document.getElementById('shelfPop') && Math.abs(window.scrollY - shelfPopScrollY) > 12) closeShelfPop(); }, { passive: true });
+  window.addEventListener('resize', closeShelfPop);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShelfPop(); });
+})();
+
 function emptyHTML(big, small) {
   return `<div class="empty"><div class="empty-icon">∅</div><div class="empty-text"><strong>${big}</strong>${small}</div></div>`;
 }
@@ -5906,6 +6392,7 @@ function goTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === navName));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   state.currentTab = name;
+  closeShelfPop();
   document.documentElement.setAttribute('data-page', navName); // 탭마다 배경색 (포닝 스타일)
   const view = document.getElementById('view-' + name);
   if (view) view.classList.add('active');
@@ -8537,6 +9024,7 @@ function refreshIfDayChanged() {
   if (t === renderedDay) return;
   if (planAnchor === renderedDay) planAnchor = t;
   if (planSelectedDay === renderedDay) planSelectedDay = t;
+  if (shelfMonth && renderedDay && shelfMonth === renderedDay.slice(0, 8) + '01') shelfMonth = t.slice(0, 8) + '01';
   renderedDay = t;
   try { render(); } catch (e) { console.error(e); }
 }
