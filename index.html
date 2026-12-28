@@ -1977,6 +1977,11 @@
   .snap-body { flex: 1; min-width: 0; }
   .snap-time { font-size: 14px; font-weight: 700; color: var(--ink); }
   .snap-sub { font-size: 12px; color: var(--ink-mute); margin-top: 2px; }
+  .rn-row { cursor: pointer; align-items: flex-start; }
+  .rn-row input { width: 22px; height: 22px; margin: 1px 4px 0 0; flex-shrink: 0; accent-color: var(--accent); }
+  .rn-row .snap-time, .rn-row .snap-sub { display: block; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.5; }
+  .rn-row .snap-sub b { color: var(--ink); }
+  .rn-row.off { cursor: default; opacity: .55; }
   .undo-bar {
     position: fixed; left: 0; right: 0; margin: 0 auto; width: max-content; bottom: calc(156px + env(safe-area-inset-bottom)); transform: translateY(16px);
     display: flex; align-items: center; gap: 14px; max-width: calc(100% - 32px); box-sizing: border-box;
@@ -2425,7 +2430,7 @@
   :root:not([data-accent="blue"]) .plan-day.today, :root:not([data-accent="blue"]) .plan-day.slim.today { border: 2px solid var(--accent-fill); }
   :root:not([data-accent="blue"]) .plan-cell-badge.done { background: var(--on-accent); color: var(--accent-fill); }
   :root:not([data-accent="blue"]) .chron-item::before { background: var(--accent-fill); box-shadow: 0 0 0 1px var(--on-accent); }
-  :root:not([data-accent="blue"]) .mm-group-apply input, :root:not([data-accent="blue"]) .rec-x-row input { accent-color: var(--accent-fill); }
+  :root:not([data-accent="blue"]) .rn-row input, :root:not([data-accent="blue"]) .mm-group-apply input, :root:not([data-accent="blue"]) .rec-x-row input { accent-color: var(--accent-fill); }
 
   /* ② 글자: 검은 글자 + 네온 형광펜 / 밑줄 */
   :root:not([data-accent="blue"]) .tab.active { color: var(--ink); }
@@ -2949,12 +2954,13 @@
         JSON 백업 가져오기
         <input type="file" accept=".json" onchange="importData(event)" style="display: none;">
       </label>
+      <button class="btn" onclick="openRnPaste()" style="width: 100%; margin-bottom: 8px;">📝 회차 리뷰 노트 붙여넣기</button>
       <button class="btn" onclick="cleanDuplicates()" style="width: 100%; margin-bottom: 8px;">🧹 중복 기록 정리</button>
       <button class="btn btn-danger" onclick="confirmClearAll()" style="width: 100%;">모든 데이터 삭제</button>
     </div>
 
     <div id="versionText" style="text-align: center; margin-top: 40px; font-size: 11px; color: var(--ink-mute); letter-spacing: 0.04em; font-weight: 500;">
-      v6.4 · 데이터는 브라우저에 저장됩니다
+      v6.5 · 데이터는 브라우저에 저장됩니다
     </div>
   </section>
 </main>
@@ -3900,6 +3906,30 @@
   </div>
 </div>
 
+<!-- 회차 리뷰 노트 붙여넣기 -->
+<div class="modal" id="rnModal" style="z-index: 250;">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">회차 리뷰 노트 붙여넣기</div>
+      <button class="modal-close" onclick="closeRnPaste()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="rnStep1">
+        <div style="font-size: 13px; color: var(--ink-dim); line-height: 1.6; margin-bottom: 14px; word-break: keep-all;">회차 리뷰 노트의 ⋯ 메뉴에서 <b>contents archive로 보내기</b>를 눌러 복사한 다음, 여기에 붙여넣어 주세요.</div>
+        <button type="button" class="btn btn-primary" onclick="rnFromClipboard()" style="width: 100%; margin-bottom: 10px;">복사한 내용 붙여넣기</button>
+        <textarea class="form-textarea" id="rnText" placeholder="버튼이 안 되면 여기를 길게 눌러 붙여넣기" aria-label="붙여넣을 내용" oninput="rnRead(this.value)" style="min-height: 96px;"></textarea>
+      </div>
+      <div id="rnStep2" style="display: none;">
+        <div style="font-size: 12px; color: var(--ink-dim); line-height: 1.6; word-break: keep-all;">이미 있는 기록은 빈 곳만 채우고, 써 둔 글은 지우지 않아요. 합치기 전 상태는 자동 백업에 남아요.</div>
+        <label class="mm-group-apply" style="margin: 12px 0 4px;"><input type="checkbox" id="rnProgChk" checked onchange="rnProg(this.checked)"> 본 회차와 상태도 반영하기</label>
+        <div id="rnList"></div>
+      </div>
+      <button type="button" class="btn btn-primary" id="rnGo" onclick="rnGo()" style="width: 100%; margin-top: 16px;"></button>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
 
@@ -3940,9 +3970,14 @@ const DEFAULT_OTT = [
 ];
 
 // ============ VERSION ============
-const APP_VERSION = '6.4';
+const APP_VERSION = '6.5';
 const VERSION_KEY = 'contentsArchive_seenVersion';
 const VERSION_NOTES = {
+  '6.5': [
+    '회차 리뷰 노트에서 쓴 기록을 붙여넣을 수 있어요: 더보기 → 회차 리뷰 노트 붙여넣기',
+    '회차 기록, 총평, 메모, 인물과 관계, 본 회차가 같은 제목의 기록에 합쳐져요. 써 둔 글은 지우지 않아요',
+    '합치기 전에 무엇이 바뀌는지 먼저 보여 주고, 합친 뒤에는 되돌릴 수 있어요'
+  ],
   '6.4': [
     '앱이 더 가볍게 열려요: 연대기 달력의 포스터 색은 연대기를 열었을 때만 읽어요',
     '포스터가 많아도 버벅이지 않게, 지금 보는 달의 포스터 색부터 차례로 읽어요',
@@ -4392,7 +4427,7 @@ function parseBackup(json) {
   try { const d = JSON.parse(json); return d && typeof d === 'object' && Array.isArray(d.items) ? d : null; } catch (err) { return null; }
 }
 const SNAP_GAP = 30 * 60 * 1000;
-const SNAP_REASON = { auto: '자동', start: '앱 열 때', manual: '직접 만든 백업', import: '가져오기 전', clear: '전체 삭제 전', delete: '기록 삭제 전',
+const SNAP_REASON = { auto: '자동', start: '앱 열 때', manual: '직접 만든 백업', import: '가져오기 전', rnote: '리뷰 노트 붙여넣기 전', clear: '전체 삭제 전', delete: '기록 삭제 전',
   dedupe: '중복 정리 전', restore: '되돌리기 전', other: '다른 창 저장본', broken: '읽지 못한 저장본', mirror: '보조 저장본 불러오기 전', memo: '메모 삭제 전' };
 function snapshotRaw(reason, json) {
   if (!json) return Promise.resolve(null);
@@ -9214,6 +9249,7 @@ function importData(event) {
   reader.onload = (e) => {
     try {
       const data = JSON.parse(e.target.result);
+      if (data && data.app === 'rnote1-ca') { openRnPaste(); rnRead(e.target.result); return; } // 회차 리뷰 노트에서 파일로 보낸 것
       // 깨진 칸(빈 값·숫자 등)이 섞인 백업 파일도 나머지 기록은 가져오게 걸러냄 (앱을 열 때 applyData와 같은 기준)
       const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
       if (isObj(data) && Array.isArray(data.items)) {
@@ -9286,6 +9322,228 @@ function importData(event) {
   };
   reader.readAsText(file);
   event.target.value = '';
+}
+
+// ============ 회차 리뷰 노트 붙여넣기 ============
+// 회차 리뷰 노트 앱의 ‘contents archive로 보내기’로 복사한 글(JSON, app: 'rnote1-ca')을 합친다.
+// 이미 있는 기록은 빈 곳만 채우고, 글은 지우지 않고 이어 붙인다. 본 회차는 늘기만 한다.
+const RN_KIND = { fam: ['가족', '#a9762a'], like: ['우정/호감', '#2f8a55'], love: ['사랑', '#dd3556'], hate: ['적대', '#6d62a3'], etc: ['', ''] };
+let rnIn = null; // { works: [{ w, on }], prog }
+function rnKey(t) { return String(t || '').normalize('NFC').replace(/[\s《》〈〉<>「」『』【】\[\]]/g, '').toLowerCase(); }
+function rnText(v) { return typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim() : ''; }
+function rnInt(v) { return Math.max(0, Math.min(OPEN_EP_TOTAL, parseInt(v, 10) || 0)); }
+function rnDate(v) { return /^\d{4}-\d\d-\d\d$/.test(v || '') ? v : ''; }
+function rnHash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36) + t.length; }
+function rnArr(v) { return Array.isArray(v) ? v : []; }
+function rnParse(raw) {
+  let d = null;
+  const t = String(raw || '').trim();
+  try { d = JSON.parse(t.slice(Math.max(0, t.indexOf('{')), t.lastIndexOf('}') + 1)); } catch (err) { return null; }
+  if (!d || d.app !== 'rnote1-ca' || !Array.isArray(d.works)) return null;
+  return d.works.filter(w => w && typeof w === 'object' && rnText(w.title));
+}
+// 유형 + 제목이 같은 기록 (드라마는 애니로 적어 둔 것도 찾음)
+function rnFind(w) {
+  const k = rnKey(w.title), types = w.type === 'drama' ? ['drama', 'anime'] : ['webnovel'];
+  for (const t of types) {
+    const it = state.items.find(i => i.type === t && rnKey(i.title) === k);
+    if (it) return it;
+  }
+  return null;
+}
+function rnNew(w) {
+  const now = Date.now();
+  return { id: uid(), type: w.type === 'drama' ? 'drama' : 'webnovel', status: 'wishlist', title: rnText(w.title), creator: '', cast: '', platform: '', otts: [], country: null,
+    link: '', thumb: '', thumbFit: 'cover', totalEp: 0, currentEp: 0, totalPodEp: 0, currentPodEp: 0, startDate: '', endDate: '', rating: 0, memo: '',
+    notes: [], epWatched: [], epSeqMode: true, createdAt: Number(w.c) > 0 ? Number(w.c) : now, updatedAt: now };
+}
+// 글 합치기: 지난번에 붙여넣은 그대로면 새 글로 바꾸고, 여기서 고친 글이면 지우지 않고 이어 붙임
+function rnJoin(old, add, lastHash) {
+  const o = rnText(old), a = rnText(add);
+  if (!a || o.includes(a)) return null;
+  if (!o || a.includes(o) || (lastHash && lastHash === rnHash(o))) return a;
+  return o + '\n' + a;
+}
+// 하나 합치기. it를 직접 고치고 무엇이 바뀌었는지 돌려줌
+function rnApply(it, w, prog, isNew) {
+  const out = { eps: 0, joined: 0, memo: false, notes: 0, chars: 0, rels: 0, from: progressText(it), to: '', status: '', fields: 0 };
+  if (isNew) it.status = RN_ST[w.status] ? w.status : 'watching';
+  const now = Date.now(), wasStatus = it.status, before = watchedKeys(it).size;
+  if (!Array.isArray(it.notes)) it.notes = [];
+  if (!(it.totalEp > 0) && !(it.parts && it.parts.length) && rnInt(w.total)) { it.totalEp = Math.max(rnInt(w.total), rnInt(it.currentEp)); out.fields++; }
+  const ranges = rnArr(w.seen).map(r => rnArr(r).map(Number)).filter(r => r.length === 2 && r[0] >= 1 && r[1] >= r[0]);
+  const main = ranges.filter(r => !isSideEp(r[0])), side = ranges.filter(r => isSideEp(r[0])).map(r => [r[0] - SIDE_BASE, r[1] - SIDE_BASE]);
+  if (rnInt(w.side) || side.length || rnArr(w.eps).some(e => e && Number(e.n) > SIDE_BASE)) {
+    if (!it.hasSide) { it.hasSide = true; it.sideTotal = rnInt(w.side); if (!Array.isArray(it.sideWatched)) it.sideWatched = []; out.fields++; }
+    else if (!(it.sideTotal > 0) && rnInt(w.side)) { it.sideTotal = rnInt(w.side); out.fields++; }
+  }
+  if (!it.startDate && rnDate(w.start)) { it.startDate = w.start; out.fields++; }
+  if (!it.rating && Number(w.rate) > 0 && Number(w.rate) <= 5) { it.rating = Number(w.rate); out.fields++; }
+  // 본 회차 (순차면 마지막 회차까지, 개별이면 기록한 회차만)
+  if (prog) {
+    const eps = [], top = it.totalEp > 0 ? it.totalEp : OPEN_EP_TOTAL, seq = it.epSeqMode !== false;
+    const last = Math.min(top, Math.max(0, ...main.map(r => r[1])));
+    if (seq) { for (let k = 1; k <= last; k++) eps.push(k); }
+    else main.forEach(r => { for (let k = r[0]; k <= Math.min(top, r[1]); k++) eps.push(k); });
+    const sl = Math.min(OPEN_EP_TOTAL, Math.max(0, ...side.map(r => r[1])));
+    if (seq) { for (let k = 1; k <= sl; k++) eps.push(SIDE_BASE + k); }
+    else side.forEach(r => { for (let k = r[0]; k <= Math.min(OPEN_EP_TOTAL, r[1]); k++) eps.push(SIDE_BASE + k); });
+    if (eps.length) addWatchedEps(it, eps);
+    if (it.status === 'wishlist' && (w.status === 'watching' || (w.status !== 'done' && watchedKeys(it).size > before))) it.status = 'watching';
+    if ((it.status === 'wishlist' || it.status === 'watching') && (w.status === 'done' || isItemComplete(it))) { it.status = 'done'; if (!it.endDate) it.endDate = rnDate(w.end); }
+    if (it.status !== wasStatus) out.status = it.status;
+  }
+  if (it.status === 'done' && !it.endDate && rnDate(w.end)) { it.endDate = w.end; out.fields++; }
+  out.to = progressText(it);
+  out.added = Math.max(0, watchedKeys(it).size - before);
+  out.grew = out.added > 0;
+  // 회차 기록
+  const r = getRecord(it), ps = epParts(it);
+  rnArr(w.eps).forEach(e => {
+    const n = Number(e && e.n);
+    let t = rnText(e && e.t);
+    if (!Number.isInteger(n) || n < 1 || !t) return;
+    const p = ps && !isSideEp(n) ? partOf(it, n) : null; // 리뷰 노트로 가져갈 때 붙었던 '1부 5화' 줄은 뺌
+    if (p) { const nl = t.indexOf('\n'); if (nl > 0 && t.slice(0, nl).trim() === `${p.name} ${n - p.start + 1}화`) t = t.slice(nl + 1).trim(); }
+    const cur = r.eps[n] && typeof r.eps[n] === 'object' ? r.eps[n] : null, next = rnJoin(cur && cur.text, t, cur && cur.rh);
+    if (next === null) return;
+    if (cur && rnText(cur.text) && next !== t) out.joined++;
+    r.eps[n] = Object.assign({}, cur || {}, { text: next, updatedAt: now });
+    if (next === t) r.eps[n].rh = rnHash(t); else delete r.eps[n].rh;
+    out.eps++;
+  });
+  // 총평, 메모
+  const memo = rnJoin(it.memo, w.memo, it.rnMemo);
+  if (memo !== null) { if (memo === rnText(w.memo)) it.rnMemo = rnHash(memo); else delete it.rnMemo; it.memo = memo; out.memo = true; }
+  rnArr(w.notes).forEach(x => {
+    const t = rnText(x && x.t), id = String((x && x.id) || '');
+    if (!t) return;
+    const same = it.notes.find(n => rnText(n.content).includes(t) || [rnText(n.title), rnText(n.content)].filter(Boolean).join('\n') === t);
+    if (same) return;
+    const mine = id && it.notes.find(n => n.rn === id);
+    if (mine) { const next = rnJoin(mine.content, t, mine.rh); if (next === null) return; mine.content = next; if (next === t) mine.rh = rnHash(t); else delete mine.rh; mine.updatedAt = now; }
+    else it.notes.unshift({ id: uid(), title: rnText(x.name) || '리뷰 노트', content: t, images: [], createdAt: Number(x.c) > 0 ? Number(x.c) : now, updatedAt: now, rn: id, rh: rnHash(t) });
+    out.notes++;
+  });
+  // 인물과 관계
+  const at = [];
+  rnArr(w.chars).forEach((c, i) => {
+    const name = rnText(c && c.name), group = rnText(c && c.group), desc = rnText(c && c.desc);
+    if (!name) return;
+    const old = r.chars.find(q => rnKey(q.name) === rnKey(name));
+    if (!old) { const id = uid(); r.chars.push({ id, name, group, desc }); at[i] = id; out.chars++; return; }
+    at[i] = old.id;
+    let ch = false;
+    if (group && !rnText(old.group)) { old.group = group; ch = true; }
+    const d = rnJoin(old.desc, desc, old.rh);
+    if (d !== null) { old.desc = d; if (d === desc) old.rh = rnHash(d); else delete old.rh; ch = true; }
+    if (ch) out.chars++;
+  });
+  rnArr(w.rels).forEach(q => {
+    if (!q) return;
+    let a = at[q.a], b = at[q.b];
+    if (!a || !b || a === b) return;
+    if (q.dir === 'ba') [a, b] = [b, a];
+    const k = RN_KIND[q.kind] || RN_KIND.etc, label = rnText(q.label) || k[0], dir = q.dir === 'ab' || q.dir === 'ba';
+    const pair = r.rels.filter(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+    if (pair.some(x => rnText(x.label) === label)) return;
+    if (!label && (pair.length || r.chars.some(c => (c.id === a && c.parent === b) || (c.id === b && c.parent === a)))) return;
+    const mine = q.id && r.rels.find(x => x.rn === q.id);
+    if (mine) { mine.label = label; mine.dir = dir; mine.a = a; mine.b = b; if (k[1]) mine.color = k[1]; }
+    else r.rels.push(Object.assign({ id: uid(), a, b, label, dir }, k[1] ? { color: k[1] } : {}, q.id ? { rn: String(q.id) } : {}));
+    out.rels++;
+  });
+  out.any = !!(out.eps || out.memo || out.notes || out.chars || out.rels || out.fields || out.grew || out.status);
+  return out;
+}
+const RN_ST = { wishlist: '위시', watching: '보는 중', done: '완료' };
+function rnDiffText(x, isNew) {
+  const d = x.d, L = [];
+  if (d.eps) L.push(`회차 기록 ${d.eps}개${d.joined ? ` (${d.joined}개는 이어 붙임)` : ''}`);
+  if (d.memo) L.push('총평');
+  if (d.notes) L.push(`메모 ${d.notes}개`);
+  if (d.chars) L.push(`인물 ${d.chars}명`);
+  if (d.rels) L.push(`관계 ${d.rels}개`);
+  if (d.grew && d.to) L.push(isNew || !d.from ? d.to : d.from === d.to ? `본 회차 +${d.added}` : `${d.from} → ${d.to}`);
+  if (d.status && !isNew) L.push(`상태 ${RN_ST[d.status] || ''}`);
+  if (d.fields && !L.length) L.push('빈 정보 채우기');
+  return L.join(' · ') || (isNew ? '제목만' : '바뀌는 것이 없어요');
+}
+function openRnPaste() {
+  rnIn = null;
+  document.getElementById('rnText').value = '';
+  renderRn();
+  document.getElementById('rnModal').classList.add('active');
+  syncBodyScrollLock();
+}
+function closeRnPaste() { rnIn = null; document.getElementById('rnModal').classList.remove('active'); syncBodyScrollLock(); }
+async function rnFromClipboard() {
+  let t = '';
+  try { t = await navigator.clipboard.readText(); } catch (err) { t = ''; }
+  if (!t) { showToast('아래 칸을 길게 눌러 붙여넣어 주세요'); document.getElementById('rnText').focus(); return; }
+  document.getElementById('rnText').value = t;
+  rnRead(t);
+}
+function rnRead(t) {
+  if (!String(t || '').trim()) return;
+  const L = rnParse(t);
+  if (!L) { showToast('회차 리뷰 노트에서 복사한 내용이 아니에요'); return; }
+  if (!L.length) { showToast('가져올 작품이 없어요'); return; }
+  rnIn = { prog: true, works: L.map(w => ({ w, on: true })) };
+  rnPreview(true);
+  renderRn();
+}
+// 실제 기록은 건드리지 않고 복사본에 합쳐 보고 무엇이 바뀌는지 셈
+function rnPreview(first) {
+  rnIn.works.forEach(x => {
+    const old = rnFind(x.w);
+    x.isNew = !old;
+    x.d = rnApply(old ? JSON.parse(JSON.stringify(old)) : rnNew(x.w), x.w, rnIn.prog, !old);
+    x.can = x.isNew || x.d.any;
+    if (first || !x.can) x.on = x.can;
+  });
+}
+function rnToggle(i, on) { rnIn.works[i].on = on; renderRn(); }
+function rnProg(on) { rnIn.prog = on; rnPreview(false); renderRn(); }
+function renderRn() {
+  const has = !!rnIn, n = has ? rnIn.works.filter(x => x.on).length : 0, go = document.getElementById('rnGo');
+  document.getElementById('rnStep1').style.display = has ? 'none' : '';
+  document.getElementById('rnStep2').style.display = has ? '' : 'none';
+  go.style.display = has ? '' : 'none';
+  go.disabled = !n;
+  go.textContent = n ? `${n}개 합치기` : '합칠 작품을 고르세요';
+  if (!has) return;
+  document.getElementById('rnProgChk').checked = rnIn.prog;
+  document.getElementById('rnList').innerHTML = rnIn.works.map((x, i) => `<label class="snap-row rn-row${x.can ? '' : ' off'}">
+      <input type="checkbox" ${x.on ? 'checked' : ''} ${x.can ? '' : 'disabled'} onchange="rnToggle(${i}, this.checked)">
+      <span class="snap-body"><span class="snap-time">${escapeHTML(bracketTitle({ type: x.w.type === 'drama' ? 'drama' : 'webnovel', title: rnText(x.w.title) }))}</span>
+      <span class="snap-sub">${x.isNew ? '<b>새 기록</b> · ' : ''}${escapeHTML(rnDiffText(x, x.isNew))}</span></span>
+    </label>`).join('');
+}
+function rnGo() {
+  if (!rnIn) return;
+  const L = rnIn.works.filter(x => x.on), prog = rnIn.prog;
+  if (!L.length) return;
+  takeSnapshot('rnote');
+  const undo = [];
+  L.forEach(x => {
+    const old = rnFind(x.w);
+    if (old) { undo.push([old.id, JSON.stringify(old)]); if (rnApply(old, x.w, prog).any) old.updatedAt = Date.now(); }
+    else { const it = rnNew(x.w); rnApply(it, x.w, prog, true); state.items.unshift(it); undo.push([it.id, null]); }
+  });
+  save(true);
+  render();
+  closeRnPaste();
+  showUndo(`리뷰 노트 작품 ${L.length}개를 합쳤어요`, () => {
+    undo.reverse().forEach(([id, json]) => {
+      const i = state.items.findIndex(q => q.id === id);
+      if (json === null) { if (i >= 0) state.items.splice(i, 1); }
+      else if (i >= 0) { const it = state.items[i]; Object.keys(it).forEach(k => { delete it[k]; }); Object.assign(it, JSON.parse(json)); }
+    });
+    save(true);
+    render();
+    showToast('합치기 전으로 되돌렸어요');
+  });
 }
 
 document.querySelectorAll('.modal').forEach(modal => {
